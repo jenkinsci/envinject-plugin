@@ -217,14 +217,10 @@ Release notes are on [GitHub Releases](https://github.com/jenkinsci/envinject-pl
 ## Maintainers
 
 - Srinivas Chippagiri ([@cvas22](https://github.com/cvas22))
-
-### Emeritus maintainers
-
-Thanks to everyone who maintained this plugin before:
-
-- Gregory Boissinot ([@gboissinot](https://github.com/gboissinot)), who created the plugin
-- Oleg Nenashev ([@oleg-nenashev](https://github.com/oleg-nenashev))
 - Alexander Brandes ([@NotMyFault](https://github.com/NotMyFault))
+- Oleg Nenashev ([@oleg-nenashev](https://github.com/oleg-nenashev))
+
+Thanks to Gregory Boissinot ([@gboissinot](https://github.com/gboissinot)), who created the plugin.
 
 ## License
 
