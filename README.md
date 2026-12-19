@@ -220,8 +220,6 @@ Release notes are on [GitHub Releases](https://github.com/jenkinsci/envinject-pl
 - Alexander Brandes ([@NotMyFault](https://github.com/NotMyFault))
 - Oleg Nenashev ([@oleg-nenashev](https://github.com/oleg-nenashev))
 
-Thanks to Gregory Boissinot ([@gboissinot](https://github.com/gboissinot)), who created the plugin.
-
 ## License
 
 [MIT License](https://opensource.org/licenses/MIT)
