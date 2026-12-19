@@ -53,6 +53,14 @@
                 <role>Maintainer</role>
             </roles>
         </developer>
+        <developer>
+            <id>cvas22</id>
+            <name>Srinivas Chippagiri</name>
+            <url>https://github.com/cvas22</url>
+            <roles>
+                <role>Maintainer</role>
+            </roles>
+        </developer>
     </developers>
 
     <properties>
