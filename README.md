@@ -1,20 +1,42 @@
-# EnvInject Plugin for Jenkins
+# Environment Injector (EnvInject) Plugin
 
 [![Jenkins Plugin](https://img.shields.io/jenkins/plugin/v/envinject.svg)](https://plugins.jenkins.io/envinject)
-[![GitHub release](https://img.shields.io/github/release/jenkinsci/envinject-plugin.svg?label=changelog)](https://github.com/jenkinsci/envinject-plugin/releases/latest)
 [![Jenkins Plugin Installs](https://img.shields.io/jenkins/plugin/i/envinject.svg?color=blue)](https://plugins.jenkins.io/envinject)
+[![Jenkins](https://img.shields.io/badge/Jenkins-2.528.1%2B-blue?logo=jenkins&logoColor=white)](https://plugins.jenkins.io/envinject)
+[![Release date](https://img.shields.io/github/release-date/jenkinsci/envinject-plugin.svg)](https://github.com/jenkinsci/envinject-plugin/releases/latest)
 [![Crowdin](https://badges.crowdin.net/e/1e527e5f51ea7c0403a0f74a5d7f09e5/localized.svg)](https://jenkins.crowdin.com/envinject-plugin)
 
-This plugin makes it possible to setup a custom environment for your jobs.
+[![Build Status](https://ci.jenkins.io/buildStatus/icon?job=Plugins/envinject-plugin/master)](https://ci.jenkins.io/job/Plugins/job/envinject-plugin/job/master/)
+[![cd](https://github.com/jenkinsci/envinject-plugin/actions/workflows/cd.yml/badge.svg)](https://github.com/jenkinsci/envinject-plugin/actions/workflows/cd.yml)
+[![Jenkins Security Scan](https://github.com/jenkinsci/envinject-plugin/actions/workflows/jenkins-security-scan.yml/badge.svg)](https://github.com/jenkinsci/envinject-plugin/actions/workflows/jenkins-security-scan.yml)
+
+[![Open issues](https://img.shields.io/github/issues/jenkinsci/envinject-plugin.svg)](https://github.com/jenkinsci/envinject-plugin/issues)
+
+Set up a custom environment for your Jenkins jobs.
 
 Features:
-* Removes inherited environment variables by the Jenkins Java process
-* Injects environment variables at node (controller/agent) startup
-* Executes a setup script before or/and after a SCM checkout for a run
-* Injects environment variables before or/and after a SCM checkout for a run
-* Injects environment variables as a build step for a run
-* Securely injects password values for a run
-* Exports environment variables at the end of the build in order to display the set of environment variables used for each build
+
+- Removes inherited environment variables by the Jenkins Java process
+- Injects environment variables at node (controller/agent) startup
+- Executes a setup script before or/and after a SCM checkout for a run
+- Injects environment variables before or/and after a SCM checkout for a run
+- Injects environment variables as a build step for a run
+- Securely injects password values for a run
+- Exports environment variables at the end of the build in order to display the set of environment variables used for each build
+
+## Installation and downloads
+
+The plugin is used by about 45,000 Jenkins installations (see the installs badge above for the live count).
+
+- Install it from **Manage Jenkins > Plugins** by searching for "Environment Injector".
+- With the plugin installation manager: `jenkins-plugin-cli --plugins envinject`
+- Download the latest `.hpi` directly: [envinject.hpi](https://updates.jenkins.io/latest/envinject.hpi)
+- All released versions: [update center archive](https://updates.jenkins.io/download/plugins/envinject/)
+
+## Requirements
+
+- Jenkins 2.528.1 or newer.
+- Groovy script injection runs through the [Script Security Plugin](https://plugins.jenkins.io/script-security), so scripts need approval or the sandbox like any other Groovy in Jenkins.
 
 ## Use cases
 
@@ -29,7 +51,7 @@ Features:
 -   To know environment variables used for a build
 -   To inject build cause as environment variable for a build
 -   To inject environment variables from the evaluation of a Groovy
-    script (powered by [Script Security Plugin](https://wiki.jenkins.io/display/JENKINS/Script+Security+Plugin))
+    script (powered by [Script Security Plugin](https://plugins.jenkins.io/script-security))
 -   To export environment variables as a metadata in your binary
     repository
 
@@ -98,7 +120,7 @@ BUILD_CAUSE_MANUALTRIGGER=true
 ![](docs/images/ca90953a80d9748b1f558ddcb4e7fb27354dd1b2.png "Jenkins > EnvInject Plugin > EnvInject_Path.png")
 
 This screenshot is from an older version of EnvInject. Starting with EnvInject 1.93, any backslashes (such as Windows directory separators) in environment variables should be escaped (doubled).
-See [JENKINS-31573](https://issues.jenkins-ci.org/browse/JENKINS-31573)
+See [JENKINS-31573](https://issues.jenkins.io/browse/JENKINS-31573)
 
 ### Gerrit Trigger plugin with parameterized Build branch name
 
@@ -128,17 +150,16 @@ Injected environment variables with the EnvInject plugin are captured by the [Bu
 
 ## Comparison with other plugins
 
-This plugin is an alternative to [Setenv
-Plugin](https://wiki.jenkins.io/display/JENKINS/Setenv+Plugin) and
+This plugin is an alternative to [Setenv Plugin](https://plugins.jenkins.io/setenv) and
 [Envfile Plugin](https://plugins.jenkins.io/envfile) plugins which are currently deprecated.
 
-* Note 1: The EnvInject plugin automatically migrates the Jobs configuration from these plugins.
+- Note 1: The EnvInject plugin automatically migrates the Jobs configuration from these plugins.
 The setenv and/or the envfile plugins can be deleted from your plugin list.
-* Note 2: Controller and agents are managed.
+- Note 2: Controller and agents are managed.
 
 ## Known limitations
 
-## Jenkins Pipeline compatibility
+### Jenkins Pipeline compatibility
 
 Even though it is possible to set up the EnvInject Job Property and
 build step in Pipeline, the plugin does not provide full compatibility
@@ -153,7 +174,7 @@ Supported use-cases:
 
 All other use-cases of the plugin may work incorrectly in Jenkins Pipeline.
 Please
-see [JENKINS-42614](https://issues.jenkins-ci.org/browse/JENKINS-42614) for more information about unsupported use-cases.
+see [JENKINS-42614](https://issues.jenkins.io/browse/JENKINS-42614) for more information about unsupported use-cases.
 There is no short-term plan to fix the compatibility issues though any pull requests to the plugin will be appreciated.
 
 ### Mask Passwords Plugin compatibility
@@ -173,17 +194,38 @@ It covers Tool Env plugin features and provides a good integration with EnvInjec
 
 ### Other limitations
 
--   As into regular shell scripts, you are not able to use the "." character for environment variable names
+-   As in regular shell scripts, you are not able to use the "." character for environment variable names
 -   Only previous environment variables are available for polling.
 
 Some plugins provide polling mechanisms (such as SCM plugins, XTrigger plugins, ...) and you want to use injected environment variables in form fields of these plugins.
 Unfortunately, injected environment variables are processed only at build time therefore after the build is scheduled.
 Therefore, we can't access environment variables configured within the job.
 However, previous injected environment variables (from the previous build) are retrievable
-(implemented for example in the XTtrigger plugins).
+(implemented for example in the XTrigger plugins).
 For the other plugins, authors are free to add the [EnvInject API](https://plugins.jenkins.io/envinject-api) dependency in their plugins in order to provide the ability to use environment variables given the EnvInject plugin.
 
-## Changelog
+## Reporting issues
 
-See [GitHub Releases](https://github.com/jenkinsci/envinject-plugin/releases) for recent releases.
-Changelogs for EnvInject 2.1.6 and older releases are available on the [Old Changelog](./docs/CHANGELOG_OLD.md) page.
+Please open a [GitHub issue](https://github.com/jenkinsci/envinject-plugin/issues) with your Jenkins and plugin versions, the job type (freestyle, matrix, Pipeline) and the relevant part of the job configuration and build log. Older reports from the Jenkins Jira were imported into GitHub issues. Security issues should be reported as described in the [Jenkins security policy](https://www.jenkins.io/security/reporting/).
+
+## Contributing
+
+Pull requests are welcome. Please link the issue your change fixes and include a test where you can. Translations are managed on [Crowdin](https://jenkins.crowdin.com/envinject-plugin). The general [Jenkins plugin contribution guide](https://www.jenkins.io/participate/code/) applies as well.
+
+Release notes are on [GitHub Releases](https://github.com/jenkinsci/envinject-plugin/releases). Notes for 2.1.6 and older are in the [old changelog](docs/CHANGELOG_OLD.md).
+
+## Maintainers
+
+- Srinivas Chippagiri ([@cvas22](https://github.com/cvas22))
+
+### Emeritus maintainers
+
+Thanks to everyone who maintained this plugin before:
+
+- Gregory Boissinot ([@gboissinot](https://github.com/gboissinot)), who created the plugin
+- Alexander Brandes ([@NotMyFault](https://github.com/NotMyFault))
+- Oleg Nenashev ([@oleg-nenashev](https://github.com/oleg-nenashev))
+
+## License
+
+[MIT License](https://opensource.org/licenses/MIT)
