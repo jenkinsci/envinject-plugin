@@ -2,7 +2,7 @@
 
 [![Jenkins Plugin](https://img.shields.io/jenkins/plugin/v/envinject.svg)](https://plugins.jenkins.io/envinject)
 [![Jenkins Plugin Installs](https://img.shields.io/jenkins/plugin/i/envinject.svg?color=blue)](https://plugins.jenkins.io/envinject)
-[![Jenkins](https://img.shields.io/badge/Jenkins-2.528.1%2B-blue?logo=jenkins&logoColor=white)](https://plugins.jenkins.io/envinject)
+[![Jenkins](https://img.shields.io/badge/Jenkins-2.528.3%2B-blue?logo=jenkins&logoColor=white)](https://plugins.jenkins.io/envinject)
 [![Release date](https://img.shields.io/github/release-date/jenkinsci/envinject-plugin.svg)](https://github.com/jenkinsci/envinject-plugin/releases/latest)
 [![Crowdin](https://badges.crowdin.net/e/1e527e5f51ea7c0403a0f74a5d7f09e5/localized.svg)](https://jenkins.crowdin.com/envinject-plugin)
 
@@ -35,7 +35,7 @@ The plugin is used by about 45,000 Jenkins installations (see the installs badge
 
 ## Requirements
 
-- Jenkins 2.528.1 or newer.
+- Jenkins 2.528.3 or newer.
 - Groovy script injection runs through the [Script Security Plugin](https://plugins.jenkins.io/script-security), so scripts need approval or the sandbox like any other Groovy in Jenkins.
 
 ## Use cases
