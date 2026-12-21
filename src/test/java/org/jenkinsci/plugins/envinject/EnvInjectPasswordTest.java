@@ -205,4 +205,23 @@ class EnvInjectPasswordTest {
             }
         }
     }
+
+    @Test
+    @Issue("JENKINS-65976")
+    void masksShellQuotedFormsOfPasswords() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (OutputStream masked = new EnvInjectPasswordWrapper.EnvInjectPasswordsOutputStream(out, List.of("it's secret", "ab"))) {
+            // bash -x prints the first password as 'it'\''s secret'
+            masked.write("+ echo 'it'\\''s secret' and ab\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        String log = out.toString(java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(!log.contains("secret") && !log.contains("ab"), log);
+        assertTrue(log.contains(EnvInjectPlugin.DEFAULT_MASK), log);
+    }
+
+    @Test
+    void noPatternWithoutPasswords() {
+        assertEquals(null, EnvInjectPasswordWrapper.EnvInjectPasswordsOutputStream.toPattern(List.of("", "")));
+        assertEquals(null, EnvInjectPasswordWrapper.EnvInjectPasswordsOutputStream.toPattern(null));
+    }
 }
