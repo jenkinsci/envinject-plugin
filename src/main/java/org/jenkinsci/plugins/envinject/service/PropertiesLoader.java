@@ -75,11 +75,12 @@ public class PropertiesLoader implements Serializable {
     private Map<String, String> getVars(@NonNull String content, @NonNull Map<String, String> currentEnvVars,
             boolean expandNested) throws EnvInjectException {
 
-        // Replace single backslashes with double ones so they won't be removed by Property.load()
         String escapedContent = content;
-        escapedContent = escapedContent.replaceAll("(?<![\\\\])\\\\(?![n:*?\"<>\\\\/])(?![\\\\])(?![\n])", "\\\\\\\\");
         //Escape windows network shares initial double backslash i.e \\Network\Share
-        escapedContent = escapedContent.replaceAll("(?m)^([^=]+=)(\\\\\\\\)(?![:*?\"<>\\\\/])", "$1\\\\\\\\\\\\\\\\");
+        //JENKINS-60399: unless the rest of the value is already escaped, i.e. \\Windows\\TEMP
+        escapedContent = escapedContent.replaceAll("(?m)^([^=]+=)(\\\\\\\\)(?![:*?\"<>\\\\/])(?![^\n]*\\\\\\\\)", "$1\\\\\\\\\\\\\\\\");
+        // Replace single backslashes with double ones so they won't be removed by Property.load()
+        escapedContent = escapedContent.replaceAll("(?<![\\\\])\\\\(?![n:*?\"<>\\\\/])(?![\\\\])(?![\n])", "\\\\\\\\");
 
         Map<String, String> result = new LinkedHashMap<>();
         
