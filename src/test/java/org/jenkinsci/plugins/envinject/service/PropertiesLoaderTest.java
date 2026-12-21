@@ -186,6 +186,16 @@ class PropertiesLoaderTest {
         assertEquals("\\\\Test\\Path\\Variable", gatherVars.get("KEY3"));
     }
 
+    @Test
+    @org.jvnet.hudson.test.Issue("JENKINS-60399")
+    void escapedPathWithoutDriveKeepsOneBackslash() throws Exception {
+        for (boolean fromFile : new boolean[] {true, false}) {
+            Map<String, String> vars = gatherEnvVars(fromFile, "TEMPDRIVE=C:\nTEMPDIR=\\\\Windows\\\\TEMP\nSHARE=\\\\server\\share", new HashMap<>());
+            assertEquals("\\Windows\\TEMP", vars.get("TEMPDIR"));
+            assertEquals("\\\\server\\share", vars.get("SHARE"));
+        }
+    }
+
     private Map<String, String> gatherEnvVars(boolean fromFile, String content2Load, Map<String, String> currentEnvVars) throws Exception {
         File propFile = File.createTempFile("test", "test");
         FileUtils.writeStringToFile(propFile, content2Load, StandardCharsets.UTF_8);
