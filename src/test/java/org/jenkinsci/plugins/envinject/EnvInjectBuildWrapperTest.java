@@ -332,6 +332,20 @@ class EnvInjectBuildWrapperTest {
         j.buildAndAssertSuccess(project);
     }
 
+    @Test
+    @Issue("JENKINS-53143")
+    void groovyScriptCanAbortWithAMessage() throws Exception {
+        FreeStyleProject project = j.createFreeStyleProject();
+        project.getBuildWrappersList().add(new EnvInjectBuildWrapper(new EnvInjectJobPropertyInfo(null, null, null, null, false,
+                new SecureGroovyScript("throw new hudson.AbortException('missing release tag')", false, null))));
+        ScriptApproval.get().preapproveAll();
+
+        FreeStyleBuild run = j.assertBuildStatus(Result.FAILURE, project.scheduleBuild2(0));
+
+        j.assertLogContains("missing release tag", run);
+        j.assertLogNotContains("EnvInjectException", run);
+    }
+
     private EnvInjectJobPropertyInfo withPropContent(String propertiesContent) {
         return new EnvInjectJobPropertyInfo(null, propertiesContent, null, null, false, null);
     }
