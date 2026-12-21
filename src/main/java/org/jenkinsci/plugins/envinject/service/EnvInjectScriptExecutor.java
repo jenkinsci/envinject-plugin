@@ -94,20 +94,33 @@ public class EnvInjectScriptExecutor {
             }
 
             FilePath tmpFile = batchRunner.createScriptFile(scriptExecutionRoot);
-            logger.info(String.format("Executing and processing the following script content: %n%s%n", scriptContent));
-            int cmdCode = launcher.launch().cmds(batchRunner.buildCommandLine(tmpFile)).stdout(launcher.getListener())
-                    .envs(scriptExecutionEnvVars).pwd(scriptExecutionRoot).join();
-            if (cmdCode != 0) {
-                logger.info(String.format("Script executed. The exit code is %s.", cmdCode));
-            } else {
-                logger.info("Script executed successfully.");
+            try {
+                logger.info(String.format("Executing and processing the following script content: %n%s%n", scriptContent));
+                int cmdCode = launcher.launch().cmds(batchRunner.buildCommandLine(tmpFile)).stdout(launcher.getListener())
+                        .envs(scriptExecutionEnvVars).pwd(scriptExecutionRoot).join();
+                if (cmdCode != 0) {
+                    logger.info(String.format("Script executed. The exit code is %s.", cmdCode));
+                } else {
+                    logger.info("Script executed successfully.");
+                }
+                return cmdCode;
+            } finally {
+                deleteQuietly(tmpFile);
             }
-            return cmdCode;
 
         } catch (IOException ioe) {
             throw new EnvInjectException("Error occurs on execution script file path", ioe);
         } catch (InterruptedException ie) {
             throw new EnvInjectException("Error occurs on execution script file path", ie);
+        }
+    }
+
+    // JENKINS-56557: the script file is only needed while it runs
+    private void deleteQuietly(@NonNull FilePath tmpFile) {
+        try {
+            tmpFile.delete();
+        } catch (IOException | InterruptedException e) {
+            logger.info(String.format("Unable to delete temporary script file %s: %s", tmpFile.getRemote(), e));
         }
     }
 

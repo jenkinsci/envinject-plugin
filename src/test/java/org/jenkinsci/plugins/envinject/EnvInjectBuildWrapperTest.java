@@ -67,6 +67,21 @@ class EnvInjectBuildWrapperTest {
     }
 
     @Test
+    @Issue("JENKINS-56557")
+    void scriptContentLeavesNoTemporaryFiles() throws Exception {
+        FreeStyleProject p = j.createFreeStyleProject();
+        p.getBuildWrappersList().add(new EnvInjectBuildWrapper(new EnvInjectJobPropertyInfo(
+                null, null, null, "echo from-envinject", false, null
+        )));
+
+        FreeStyleBuild run = j.buildAndAssertSuccess(p);
+
+        j.assertLogContains("from-envinject", run);
+        assertEquals(0, run.getWorkspace().list("jenkins*.sh,jenkins*.bat").length,
+                "temporary script files should be deleted after they run");
+    }
+
+    @Test
     void injectTextPropsFileReferenceInPropsContent() throws Exception {
         FreeStyleProject p = j.createFreeStyleProject();
 
