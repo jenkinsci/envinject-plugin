@@ -299,8 +299,13 @@ public class EnvInjectEnvVars implements Serializable {
             @NonNull Map<String, String> env) {
 
         //Resolve variables against env
+        final boolean selfResolution = variables == env;
         for (Map.Entry<String, String> entry : variables.entrySet()) {
-            String value = Util.replaceMacro(entry.getValue(), env);
+            final String name = entry.getKey();
+            // JENKINS-28328: when resolving a map against itself, PATH=/x:$PATH must not expand
+            // into its own value, or it gains another copy every time this runs
+            String value = Util.replaceMacro(entry.getValue(),
+                    (VariableResolver<String>) key -> selfResolution && key.equals(name) ? null : env.get(key));
             entry.setValue(value);
         }
 
