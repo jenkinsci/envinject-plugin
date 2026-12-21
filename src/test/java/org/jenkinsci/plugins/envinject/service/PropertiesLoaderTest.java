@@ -196,4 +196,38 @@ class PropertiesLoaderTest {
         }
     }
 
+    @Test
+    @org.jvnet.hudson.test.Issue("JENKINS-45400")
+    void referenceToPropertiesIsExpanded() throws Exception {
+        Map<String, String> env = new HashMap<>();
+        env.put("ENV_VARS_TEST", "FOO_VAR=BAR\nOTHER=value");
+
+        Map<String, String> vars = propertiesLoader.getVarsFromPropertiesContent("${ENV_VARS_TEST}\nKEEP=me", env);
+
+        assertEquals("BAR", vars.get("FOO_VAR"));
+        assertEquals("value", vars.get("OTHER"));
+        assertEquals("me", vars.get("KEEP"));
+        assertEquals(3, vars.size());
+    }
+
+    @Test
+    void referenceWithoutPropertiesStaysAName() throws Exception {
+        Map<String, String> env = new HashMap<>();
+        env.put("NAME", "PLAIN");
+
+        Map<String, String> vars = propertiesLoader.getVarsFromPropertiesContent("${NAME}", env);
+
+        assertEquals(1, vars.size());
+        assertEquals("", vars.get("PLAIN"));
+    }
+
+    @Test
+    void selfReferenceDoesNotLoop() throws Exception {
+        Map<String, String> env = new HashMap<>();
+        env.put("LOOP", "A=1\n${LOOP}");
+
+        Map<String, String> vars = propertiesLoader.getVarsFromPropertiesContent("${LOOP}", env);
+
+        assertEquals("1", vars.get("A"));
+    }
 }

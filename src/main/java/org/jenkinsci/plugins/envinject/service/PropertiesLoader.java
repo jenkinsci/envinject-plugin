@@ -68,6 +68,12 @@ public class PropertiesLoader implements Serializable {
     @NonNull
     private Map<String, String> getVars(@NonNull String content, @NonNull Map<String, String> currentEnvVars) 
             throws EnvInjectException {
+        return getVars(content, currentEnvVars, true);
+    }
+
+    @NonNull
+    private Map<String, String> getVars(@NonNull String content, @NonNull Map<String, String> currentEnvVars,
+            boolean expandNested) throws EnvInjectException {
 
         // Replace single backslashes with double ones so they won't be removed by Property.load()
         String escapedContent = content;
@@ -86,9 +92,26 @@ public class PropertiesLoader implements Serializable {
         }
 
         for (Map.Entry<Object, Object> entry : properties.entrySet()) {
-            result.put(processElement(entry.getKey(), currentEnvVars), processElement(entry.getValue(), currentEnvVars));
+            String key = processElement(entry.getKey(), currentEnvVars);
+            String value = processElement(entry.getValue(), currentEnvVars);
+            if (expandNested && isReferenceToProperties(entry, key)) {
+                // JENKINS-45400: a line that is only a reference, e.g. ${PARAM}, whose value holds
+                // properties itself. Parse what it expands to instead of using it as a name.
+                result.putAll(getVars(key, currentEnvVars, false));
+                continue;
+            }
+            result.put(key, value);
         }
         return result;
+    }
+
+    private static boolean isReferenceToProperties(@NonNull Map.Entry<Object, Object> entry, @CheckForNull String key) {
+        String rawKey = String.valueOf(entry.getKey());
+        return String.valueOf(entry.getValue()).isEmpty()
+                && rawKey.contains("$")
+                && key != null
+                && !key.equals(rawKey)
+                && (key.contains("=") || key.contains("\n"));
     }
 
     @CheckForNull
