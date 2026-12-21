@@ -93,15 +93,25 @@ public class PropertiesVariablesRetriever extends MasterToSlaveFileCallable<Map<
         return result;
     }
 
+    /**
+     * Resolve the properties file. Absolute paths are used as they are. Relative paths are looked up
+     * in {@code base} (usually the workspace) first and only then against the working directory of
+     * the process, so a stray file there can't shadow the one in the workspace (JENKINS-23666).
+     */
     @CheckForNull
-    private File getFile(@CheckForNull File base, @NonNull String scriptFilePath) {
-
-        File file = new File(scriptFilePath);
-        if (file.exists()) {
-            return file;
+    static File getFile(@CheckForNull File base, @NonNull String filePath) {
+        File file = new File(filePath);
+        if (file.isAbsolute()) {
+            return file.exists() ? file : null;
         }
 
-        file = new File(base, scriptFilePath);
+        if (base != null) {
+            File inBase = new File(base, filePath);
+            if (inBase.exists()) {
+                return inBase;
+            }
+        }
+
         return file.exists() ? file : null;
     }
 
