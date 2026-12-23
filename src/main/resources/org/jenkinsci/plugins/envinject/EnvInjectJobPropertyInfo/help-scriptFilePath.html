@@ -2,8 +2,14 @@
     <p>
         Execute a script file aimed at setting an environment such as creating folders, copying files, and so on.<br/>
         Give the script file path. <br/>
-        The file path can be absolute path or relative to the workspace (the process is executed after a SCM checkout).<br/>
+        The file path can be absolute or relative to the workspace.<br/>
         You can use the above properties as variables. <br/>
         However, adding or overriding environment variables in the script has no impact in the build job.
     </p>
+
+    <p>When this is set under <em>Prepare an environment for the run</em>, the script is run
+        <strong>before</strong> the SCM checkout. The script has to exist already, for example from an earlier
+        build or at an absolute path, and SCM variables such as <code>GIT_COMMIT</code> aren't set yet.
+        Build parameters and node variables can be used in the path. To run a script from the checkout,
+        configure it under <em>Inject environment variables to the build process</em> instead.</p>
 </div>

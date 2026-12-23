@@ -2,7 +2,13 @@
     <p>Gives a file path of a properties file. The file format must be the standard <a
             href="https://en.wikipedia.org/wiki/.properties">Java property file format</a>.</p>
 
-    <p>The file path can be absolute or relative to the workspace (the process is executed <strong>after</strong> a SCM
-        checkout). All
-        the properties name will be accessible as environment variables by their names.</p>
+    <p>The file path can be absolute or relative to the workspace. Variables in the path are expanded.
+        All the property names will be accessible as environment variables.</p>
+
+    <p>When this is set under <em>Prepare an environment for the run</em>, the file is read
+        <strong>before</strong> the SCM checkout. It has to exist already, for example from an earlier
+        build or at an absolute path, and SCM variables such as <code>GIT_COMMIT</code> aren't set yet.
+        Build parameters and node variables can be used in the path. To use a file from the checkout,
+        configure it under <em>Inject environment variables to the build process</em> or as an
+        <em>Inject environment variables</em> build step instead.</p>
 </div>
