@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import hudson.AbortException;
 import hudson.Extension;
 import hudson.FilePath;
 import hudson.Launcher;
@@ -122,6 +123,10 @@ public class EnvInjectBuildWrapper extends BuildWrapper implements Serializable 
                     env.putAll(resultVariables);
                 }
             };
+        } catch (AbortException e) {
+            logger.error(e.getMessage());
+            build.setResult(Result.FAILURE);
+            return null;
         } catch (Throwable throwable) {
             final Throwable cause = throwable.getCause();
             StringBuilder message = new StringBuilder(throwable.toString());

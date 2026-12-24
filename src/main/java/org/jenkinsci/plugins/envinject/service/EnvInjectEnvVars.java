@@ -229,6 +229,9 @@ public class EnvInjectEnvVars implements Serializable {
         final Object groovyResult;
         try {
             groovyResult = script.evaluate(jenkins.getPluginManager().uberClassLoader, binding);
+        } catch (AbortException e) {
+            // JENKINS-53143: let scripts stop the build with a plain message
+            throw e;
         } catch (Exception e) {
             throw new EnvInjectException("Failed to evaluate the script", e);
         }
