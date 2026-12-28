@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.jenkinsci.plugins.credentialsbinding.masking.SecretPatterns;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.kohsuke.accmod.Restricted;
@@ -207,29 +208,39 @@ public class EnvInjectPasswordWrapper extends BuildWrapper {
 
             this.logger = logger;
 
-            if (passwords != null && passwords.size() > 0) {
-                // passwords are aggregated into a regex which is compiled as a pattern
-                // for efficiency
-                StringBuilder regex = new StringBuilder().append('(');
+            this.passwordsAsPattern = toPattern(passwords);
+        }
 
-                int nbMaskedPasswords = 0;
-                for (String password : passwords) {
-                    if (password != null && !password.isEmpty()) { // we must not handle empty passwords
-                        regex.append(Pattern.quote(password));
-                        regex.append('|');
-                        nbMaskedPasswords++;
-                    }
-                }
-                if (nbMaskedPasswords >= 1) { // is there at least one password to mask?
-                    regex.deleteCharAt(regex.length() - 1); // removes the last unuseful pipe
-                    regex.append(')');
-                    passwordsAsPattern = Pattern.compile(regex.toString());
-                } else { // no passwords to hide
-                    passwordsAsPattern = null;
-                }
-            } else { // no passwords to hide
-                passwordsAsPattern = null;
+        /**
+         * Builds one pattern for all passwords. Uses {@link SecretPatterns} so encoded forms, such as
+         * a password quoted by {@code bash -x}, are masked too (JENKINS-65976). SecretPatterns skips
+         * values shorter than three characters, so those are still masked literally as before.
+         */
+        @CheckForNull
+        static Pattern toPattern(@CheckForNull Collection<String> passwords) {
+            if (passwords == null) {
+                return null;
             }
+            List<String> nonEmpty = new ArrayList<>();
+            for (String password : passwords) {
+                if (password != null && !password.isEmpty()) {
+                    nonEmpty.add(password);
+                }
+            }
+            if (nonEmpty.isEmpty()) {
+                return null;
+            }
+
+            StringBuilder regex = new StringBuilder(SecretPatterns.getAggregateSecretPattern(nonEmpty).pattern());
+            for (String password : nonEmpty) {
+                if (password.length() < 3) {
+                    if (regex.length() > 0) {
+                        regex.append('|');
+                    }
+                    regex.append(Pattern.quote(password));
+                }
+            }
+            return regex.length() == 0 ? null : Pattern.compile(regex.toString());
         }
 
         @Override

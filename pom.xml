@@ -106,6 +106,10 @@
             <artifactId>envinject-api</artifactId>
             <version>1.241.vdd714803b_403</version>
         </dependency>
+        <dependency>
+            <groupId>org.jenkins-ci.plugins</groupId>
+            <artifactId>credentials-binding</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.jenkins-ci.plugins</groupId>
