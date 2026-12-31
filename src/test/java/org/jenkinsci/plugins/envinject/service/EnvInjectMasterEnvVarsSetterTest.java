@@ -2,24 +2,24 @@ package org.jenkinsci.plugins.envinject.service;
 
 import hudson.EnvVars;
 import hudson.Main;
-import org.jenkinsci.lib.envinject.EnvInjectException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-public class EnvInjectMasterEnvVarsSetterTest {
+class EnvInjectMasterEnvVarsSetterTest {
 
     private EnvVars originalMasterEnvVars;
     private boolean originalIsUnitTest;
     private boolean originalIsDevelopmentMode;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() {
         // Backup original state
         originalMasterEnvVars = new EnvVars(EnvVars.masterEnvVars);
         EnvVars.masterEnvVars.clear();
@@ -32,8 +32,8 @@ public class EnvInjectMasterEnvVarsSetterTest {
         setMainFlags(false, false);
     }
 
-    @After
-    public void tearDown() throws Exception {
+    @AfterEach
+    void tearDown() {
         // Restore original state
         EnvVars.masterEnvVars.clear();
         EnvVars.masterEnvVars.putAll(originalMasterEnvVars);
@@ -42,7 +42,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
         setMainFlags(originalIsUnitTest, originalIsDevelopmentMode);
     }
     
-    private void setMainFlags(boolean isUnitTest, boolean isDevelopmentMode) throws Exception {
+    private void setMainFlags(boolean isUnitTest, boolean isDevelopmentMode) {
         try {
             Field isUnitTestField = Main.class.getDeclaredField("isUnitTest");
             isUnitTestField.setAccessible(true);
@@ -74,7 +74,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WhenEnvVarsEqual_ReturnsNull() throws Exception {
+    void testCall_WhenEnvVarsEqual_ReturnsNull() throws Exception {
         // Given
         EnvVars testEnvVars = new EnvVars(EnvVars.masterEnvVars);
         EnvInjectMasterEnvVarsSetter setter = new EnvInjectMasterEnvVarsSetter(testEnvVars);
@@ -87,7 +87,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WhenSameKeys_UpdatesValues() throws Exception {
+    void testCall_WhenSameKeys_UpdatesValues() throws Exception {
         // Given
         EnvVars.masterEnvVars.put("KEY1", "oldValue");
 
@@ -105,7 +105,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WhenDifferentKeys_ReplacesVars() throws Exception {
+    void testCall_WhenDifferentKeys_ReplacesVars() throws Exception {
         // Given
         EnvVars.masterEnvVars.put("OLD_KEY", "oldValue");
 
@@ -124,13 +124,13 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_InUnitTestMode_RemovesMavenOpts() throws Exception {
+    void testCall_InUnitTestMode_RemovesMavenOpts() throws Exception {
         // Given
         try {
             setMainFlags(true, false);
         } catch (Exception e) {
             // If we can't set the flags, skip this test
-            org.junit.Assume.assumeNoException("Cannot modify Main flags in this environment", e);
+            assumeTrue(false, "Cannot modify Main flags in this environment: " + e);
         }
 
         EnvVars newEnvVars = new EnvVars();
@@ -150,13 +150,13 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_InDevelopmentMode_RemovesMavenOpts() throws Exception {
+    void testCall_InDevelopmentMode_RemovesMavenOpts() throws Exception {
         // Given
         try {
             setMainFlags(false, true);
         } catch (Exception e) {
             // If we can't set the flags, skip this test
-            org.junit.Assume.assumeNoException("Cannot modify Main flags in this environment", e);
+            assumeTrue(false, "Cannot modify Main flags in this environment: " + e);
         }
 
         EnvVars newEnvVars = new EnvVars();
@@ -176,7 +176,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WithMultipleVars_UpdatesCorrectly() throws Exception {
+    void testCall_WithMultipleVars_UpdatesCorrectly() throws Exception {
         // Given
         EnvVars.masterEnvVars.put("EXISTING", "existing");
 
@@ -197,7 +197,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_HandlesReflectionGracefully() throws Exception {
+    void testCall_HandlesReflectionGracefully() throws Exception {
         // Given - This test exercises the reflection code paths
         EnvVars.masterEnvVars.clear();
 
@@ -217,7 +217,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WithEmptyNewVars_ClearsExisting() throws Exception {
+    void testCall_WithEmptyNewVars_ClearsExisting() throws Exception {
         // Given
         EnvVars.masterEnvVars.put("TO_BE_CLEARED", "value");
 
@@ -234,7 +234,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testConstructor() {
+    void testConstructor() {
         // Given
         EnvVars testVars = new EnvVars();
         testVars.put("TEST", "value");
@@ -247,7 +247,7 @@ public class EnvInjectMasterEnvVarsSetterTest {
     }
 
     @Test
-    public void testCall_WithBothMavenOptsAndOtherVars() throws Exception {
+    void testCall_WithBothMavenOptsAndOtherVars() throws Exception {
         // Given - Only test MAVEN_OPTS removal if we can modify flags
         boolean canSetFlags = false;
         try {
@@ -269,19 +269,19 @@ public class EnvInjectMasterEnvVarsSetterTest {
 
         // Then
         if (canSetFlags) {
-            assertFalse("MAVEN_OPTS should be removed in unit test mode", 
-                       EnvVars.masterEnvVars.containsKey("MAVEN_OPTS"));
+            assertFalse(EnvVars.masterEnvVars.containsKey("MAVEN_OPTS"), 
+                       "MAVEN_OPTS should be removed in unit test mode");
         }
-        assertTrue("JAVA_HOME should remain", 
-                  EnvVars.masterEnvVars.containsKey("JAVA_HOME"));
-        assertTrue("USER should remain", 
-                  EnvVars.masterEnvVars.containsKey("USER"));
+        assertTrue(EnvVars.masterEnvVars.containsKey("JAVA_HOME"), 
+                  "JAVA_HOME should remain");
+        assertTrue(EnvVars.masterEnvVars.containsKey("USER"), 
+                  "USER should remain");
         assertEquals("/usr/lib/jvm/java", EnvVars.masterEnvVars.get("JAVA_HOME"));
         assertEquals("testuser", EnvVars.masterEnvVars.get("USER"));
     }
 
     @Test
-    public void testCall_ExercisesFallbackPath_OnReflectionFailure() throws Exception {
+    void testCall_ExercisesFallbackPath_OnReflectionFailure() throws Exception {
         // Given - Create conditions that may trigger reflection failures
         EnvVars.masterEnvVars.put("WILL_BE_CLEARED", "oldValue");
         
@@ -296,10 +296,10 @@ public class EnvInjectMasterEnvVarsSetterTest {
         
         // Then - Regardless of which path was taken, verify correct behavior
         assertNull(result);
-        assertTrue("SYNC_TEST_VAR should be present", 
-                EnvVars.masterEnvVars.containsKey("SYNC_TEST_VAR"));
-        assertTrue("FALLBACK_VAR should be present", 
-                EnvVars.masterEnvVars.containsKey("FALLBACK_VAR"));
+        assertTrue(EnvVars.masterEnvVars.containsKey("SYNC_TEST_VAR"), 
+                "SYNC_TEST_VAR should be present");
+        assertTrue(EnvVars.masterEnvVars.containsKey("FALLBACK_VAR"), 
+                "FALLBACK_VAR should be present");
         // The synchronized clear/putAll path should have been exercised
         // (either directly on Java 17+ or as fallback on other versions)
         assertEquals("syncValue", EnvVars.masterEnvVars.get("SYNC_TEST_VAR"));
